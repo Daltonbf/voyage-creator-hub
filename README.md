@@ -1,86 +1,61 @@
 # Voyage Creator Hub
 
-Voyage Creator Hub is a CSE 499 senior project focused on building a full-stack companion application for creators and players using AI-driven gaming platforms such as Voyage.
+Voyage Creator Hub is a CSE 499 senior project: a full-stack companion workspace for organizing AI-driven game and world projects.
 
-## Project goals
+## Core features
 
-The application is planned to include:
-
-- User authentication
-- Persistent database storage
-- Creator project CRUD
-- Project task CRUD
-- AI-assisted idea generation
-- A user dashboard
-
-Additional features such as saved experiences, favorites, advanced filtering, activity history, and analytics are currently considered stretch goals.
+- User registration, sign-in, and sign-out
+- Account-scoped project data
+- Full project CRUD
+- Full task CRUD with completion and priority
+- Persistent Supabase storage
+- Row Level Security for user data isolation
+- AI Creator Assistant using the OpenAI Responses API
+- Responsive creator dashboard
 
 ## Tech stack
-
-Initial scaffold:
 
 - Next.js
 - React
 - TypeScript
-- ESLint
+- Supabase Auth + PostgreSQL
+- OpenAI Responses API
+- GitHub
+- Vercel-compatible deployment
 
-Database, authentication, and AI providers will be selected as the architecture is finalized.
-
-## Getting started
-
-Clone the repository:
+## Local setup
 
 ```bash
 git clone https://github.com/Daltonbf/voyage-creator-hub.git
 cd voyage-creator-hub
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Create a local environment file:
-
-```bash
 copy .env.example .env.local
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Then open:
+Configure `.env.local` with your Supabase project URL, anon key, and OpenAI API key.
 
-```
-http://localhost:3000
-```
+Apply `supabase/schema.sql` in the Supabase SQL editor before testing project and task functionality.
 
-## Useful commands
+## Verification
 
-```bash
-npm run dev
-npm run build
-npm run lint
-npm run typecheck
-```
+Before the final demo, verify:
 
-## Requirements
+1. A new user can register, sign in, and sign out.
+2. Two test users cannot access each other's projects or tasks.
+3. A project can be created, read, edited, and deleted.
+4. A task can be created, read, edited, completed/reopened, prioritized, and deleted.
+5. Project/task data remains after logout and login.
+6. The AI Creator Assistant returns suggestions from a valid concept.
 
-The current initial functional requirements are stored in:
+See `docs/final-verification.md` for the full demo checklist.
 
-`docs/initial-requirements.md`
+## Security
 
-The final must-have and stretch requirements will be refined in the Week 07 Software Requirements Specification.
-
-## Environment variables
-
-Never commit real API keys or credentials.
-
-Use `.env.local` for local secrets and use `.env.example` only as a template.
+- Real credentials belong only in `.env.local` or deployment secrets.
+- RLS policies enforce per-user project and task access.
+- Server routes verify authenticated users before writes.
+- OpenAI credentials remain server-side.
 
 ## Author
 
