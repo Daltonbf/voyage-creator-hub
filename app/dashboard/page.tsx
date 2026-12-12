@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProjectManager from "./project-manager";
-import type { Project } from "@/types/database";
+import TaskManager from "./task-manager";
+import AiAssistant from "./ai-assistant";
+import type { Project, ProjectTask } from "@/types/database";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -13,10 +15,17 @@ export default async function DashboardPage() {
     redirect("/auth/sign-in");
   }
 
-  const { data: projects, error } = await supabase
-    .from("projects")
-    .select("*")
-    .order("updated_at", { ascending: false });
+  const [{ data: projects, error: projectError }, { data: tasks, error: taskError }] =
+    await Promise.all([
+      supabase
+        .from("projects")
+        .select("*")
+        .order("updated_at", { ascending: false }),
+      supabase
+        .from("project_tasks")
+        .select("*")
+        .order("created_at", { ascending: true }),
+    ]);
 
   return (
     <main className="dashboard-shell">
@@ -34,10 +43,23 @@ export default async function DashboardPage() {
         </form>
       </header>
 
-      {error ? (
-        <p className="error">Unable to load projects: {error.message}</p>
+      {projectError || taskError ? (
+        <p className="error">
+          Unable to load workspace: {projectError?.message || taskError?.message}
+        </p>
       ) : (
-        <ProjectManager initialProjects={(projects ?? []) as Project[]} />
+        <>
+          <ProjectManager initialProjects={(projects ?? []) as Project[]} />
+          <div className="dashboard-section">
+            <TaskManager
+              projects={(projects ?? []) as Project[]}
+              initialTasks={(tasks ?? []) as ProjectTask[]}
+            />
+          </div>
+          <div className="dashboard-section">
+            <AiAssistant />
+          </div>
+        </>
       )}
     </main>
   );
